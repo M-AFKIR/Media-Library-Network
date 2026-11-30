@@ -233,4 +233,29 @@ class CirculationService
 
         return $exemplaire;
     }
+
+    public function reserver(Adherent $adherent, \App\Entity\Oeuvre $oeuvre, Site $siteRetrait): Reservation
+    {
+        $dejaReserve = $this->reservationRepository->findOneBy([
+            'adherent' => $adherent,
+            'oeuvre' => $oeuvre,
+            'statut' => ['EN_ATTENTE', 'PRETE_AU_RETRAIT'],
+        ]);
+
+        if ($dejaReserve !== null) {
+            throw new \DomainException("Vous avez déjà une réservation active pour cette œuvre.");
+        }
+
+        $reservation = (new Reservation())
+            ->setAdherent($adherent)
+            ->setOeuvre($oeuvre)
+            ->setSiteRetrait($siteRetrait)
+            ->setDateReservation(new \DateTimeImmutable())
+            ->setStatut('EN_ATTENTE');
+
+        $this->em->persist($reservation);
+        $this->em->flush();
+
+        return $reservation;
+    }
 }
