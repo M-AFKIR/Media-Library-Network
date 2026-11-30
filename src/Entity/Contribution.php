@@ -20,6 +20,10 @@ class Contribution
     #[ORM\Column(length: 50)]
     private ?string $role = null;
 
+    #[ORM\ManyToOne(inversedBy: 'contributions')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Contributeur $contributeur = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -45,6 +49,18 @@ class Contribution
     public function setRole(string $role): static
     {
         $this->role = $role;
+
+        return $this;
+    }
+
+    public function getContributeur(): ?Contributeur
+    {
+        return $this->contributeur;
+    }
+
+    public function setContributeur(?Contributeur $contributeur): static
+    {
+        $this->contributeur = $contributeur;
 
         return $this;
     }

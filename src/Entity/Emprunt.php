@@ -28,7 +28,7 @@ class Emprunt
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
     private ?\DateTimeImmutable $dateRetourPrevue = null;
 
-    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $dateRetourEffective = null;
 
     #[ORM\Column]
@@ -95,12 +95,14 @@ class Emprunt
         return $this->dateRetourEffective;
     }
 
-    public function setDateRetourEffective(\DateTimeImmutable $dateRetourEffective): static
+    public function setDateRetourEffective(?\DateTimeImmutable $dateRetourEffective): static
     {
         $this->dateRetourEffective = $dateRetourEffective;
 
         return $this;
     }
+
+    
 
     public function isProlonge(): ?bool
     {
