@@ -6,6 +6,7 @@ use App\Entity\Adherent;
 use App\Entity\FormuleAbonnement;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -15,7 +16,15 @@ class AdherentType extends AbstractType
     {
         $builder
             ->add('email')
-            ->add('roles')
+            ->add('roles', ChoiceType::class, [
+                'choices' => [
+                    'Adhérent' => 'ROLE_USER',
+                    'Bibliothécaire' => 'ROLE_LIBRARIAN',
+                    'Administrateur' => 'ROLE_ADMIN',
+                ],
+                'multiple' => true,
+                'expanded' => true,
+            ])
             ->add('password')
             ->add('nom')
             ->add('prenom')
