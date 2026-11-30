@@ -2,6 +2,9 @@
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+
 use App\Repository\EditionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -92,5 +95,24 @@ class Edition
         $this->couvertureUrl = $couvertureUrl;
 
         return $this;
+    }
+
+    /**
+     * @var Collection<int, Exemplaire>
+     */
+    #[ORM\OneToMany(targetEntity: Exemplaire::class, mappedBy: 'edition')]
+    private Collection $exemplaires;
+
+    public function __construct()
+    {
+        $this->exemplaires = new ArrayCollection();
+    }
+
+    /**
+     * @return Collection<int, Exemplaire>
+     */
+    public function getExemplaires(): Collection
+    {
+        return $this->exemplaires;
     }
 }

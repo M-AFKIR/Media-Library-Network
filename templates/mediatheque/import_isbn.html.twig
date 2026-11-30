@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+{% block title %}Import Open Library (ISBN){% endblock %}
+
+{% block body %}
+<h1 class="mb-3">Import de notices via Open Library</h1>
+<p class="text-muted">Saisissez un ISBN unique ou une liste d'ISBN (un par ligne ou séparés par des virgules) pour créer automatiquement les œuvres, éditions et exemplaires[cite: 5].</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Site d'affectation des exemplaires</label>
+                <select name="site_id" class="form-select" required>
+                    {% for site in sites %}
+                        <option value="{{ site.id }}">{{ site.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Type de support</label>
+                <select name="type" class="form-select">
+                    <option value="LIVRE">Livre</option>
+                    <option value="BD">Bande Dessinée</option>
+                    <option value="DVD">DVD</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label">ISBN (unitaire ou par lot)</label>
+                <textarea name="isbns" rows="4" class="form-control" placeholder="Exemples :&#10;9782070408504&#10;9780140449136, 9782253006329" required></textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Lancer l'import Open Library</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if report is not null %}
+    <div class="card">
+        <div class="card-header fw-bold">Rapport d'importation</div>
+        <div class="card-body">
+            <h6 class="text-success">Créés ({{ report.created|length }})</h6>
+            <ul>
+                {% for item in report.created %}<li>{{ item }}</li>{% else %}<li class="text-muted">Aucun</li>{% endfor %}
+            </ul>
+
+            <h6 class="text-warning">Ignorés / Déjà existants ({{ report.skipped|length }})</h6>
+            <ul>
+                {% for item in report.skipped %}<li>{{ item }}</li>{% else %}<li class="text-muted">Aucun</li>{% endfor %}
+            </ul>
+
+            <h6 class="text-danger">Introuvables sur Open Library ({{ report.not_found|length }})</h6>
+            <ul>
+                {% for item in report.not_found %}<li>{{ item }}</li>{% else %}<li class="text-muted">Aucun</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

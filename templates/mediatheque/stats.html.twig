@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+{% block title %}Statistiques du Réseau{% endblock %}
+
+{% block body %}
+<h1 class="mb-4">Statistiques & Indicateurs</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <div class="text-muted">Total Exemplaires</div>
+            <div class="fs-2 fw-bold">{{ totalExemplaires }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <div class="text-muted">Total Prêts Enregistrés</div>
+            <div class="fs-2 fw-bold">{{ totalEmprunts }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <div class="text-muted">Taux de Rotation</div>
+            <div class="fs-2 fw-bold text-primary">{{ tauxRotation }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <h4>Top 10 des œuvres les plus empruntées</h4>
+        <table class="table table-bordered bg-white">
+            <thead><tr><th>Œuvre</th><th>Support</th><th>Prêts</th></tr></thead>
+            <tbody>
+                {% for row in plusEmpruntes %}
+                    <tr>
+                        <td>{{ row.title }}</td>
+                        <td>{{ row.type }}</td>
+                        <td><strong>{{ row.total }}</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="3" class="text-muted">Aucune donnée.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <h4>Œuvres jamais empruntées ({{ jamaisEmpruntes|length }})</h4>
+        <ul class="list-group">
+            {% for oeuvre in jamaisEmpruntes %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ oeuvre.title }}</span>
+                    <span class="badge bg-secondary">{{ oeuvre.type }}</span>
+                </li>
+            {% else %}
+                <li class="list-group-item text-muted">Toutes les œuvres ont déjà été empruntées.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

@@ -16,7 +16,7 @@ class Emprunt
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?exemplaire $exemplaire = null;
+    private ?Exemplaire $exemplaire = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
@@ -42,12 +42,12 @@ class Emprunt
         return $this->id;
     }
 
-    public function getExemplaire(): ?exemplaire
+    public function getExemplaire(): ?Exemplaire
     {
         return $this->exemplaire;
     }
 
-    public function setExemplaire(?exemplaire $exemplaire): static
+    public function setExemplaire(?Exemplaire $exemplaire): static
     {
         $this->exemplaire = $exemplaire;
 

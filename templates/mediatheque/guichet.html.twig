@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% block title %}Guichet Circulation{% endblock %}
+
+{% block body %}
+<h1 class="mb-4">Guichet Prêts & Retours</h1>
+
+<div class="card mb-4">
+    <div class="card-header fw-bold">Enregistrer un nouvel emprunt</div>
+    <div class="card-body">
+        <form id="borrowForm" method="post" class="row g-3" onsubmit="this.action='/circulation/emprunter/' + document.getElementById('exSelect').value + '/' + document.getElementById('adhSelect').value;">
+            <div class="col-md-5">
+                <label class="form-label">Adhérent</label>
+                <select id="adhSelect" class="form-select" required>
+                    {% for adh in adherents %}
+                        <option value="{{ adh.id }}">{{ adh.numeroCarte }} — {{ adh.nom }} {{ adh.prenom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Exemplaire</label>
+                <select id="exSelect" class="form-select" required>
+                    {% for ex in exemplairesDisponibles %}
+                        <option value="{{ ex.id }}">{{ ex.codeBarre }} — {{ ex.edition.oeuvre.title }} ({{ ex.site.nom }} - {{ ex.statut }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">Valider prêt</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h3>Prêts actifs à retourner ({{ empruntsActifs|length }})</h3>
+<table class="table table-bordered bg-white">
+    <thead>
+        <tr>
+            <th>Code-barres</th>
+            <th>Œuvre</th>
+            <th>Adhérent</th>
+            <th>Retour prévu</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emp in empruntsActifs %}
+            <tr>
+                <td>{{ emp.exemplaire.codeBarre }}</td>
+                <td>{{ emp.exemplaire.edition.oeuvre.title }}</td>
+                <td>{{ emp.adherent.prenom }} {{ emp.adherent.nom }}</td>
+                <td>{{ emp.dateRetourPrevue|date('d/m/Y') }}</td>
+                <td class="d-flex gap-2">
+                    <form method="post" action="{{ path('app_circulation_retourner', {emprunt: emp.id}) }}">
+                        <button class="btn btn-sm btn-primary">Retourner</button>
+                    </form>
+                    <form method="post" action="{{ path('app_circulation_incident', {exemplaire: emp.exemplaire.id}) }}">
+                        <input type="hidden" name="statut" value="PERDU">
+                        <button class="btn btn-sm btn-outline-danger">Déclarer Perdu</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Aucun prêt en cours.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

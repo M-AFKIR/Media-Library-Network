@@ -31,10 +31,7 @@ class Oeuvre
     #[ORM\OneToMany(targetEntity: Contribution::class, mappedBy: 'oeuvre')]
     private Collection $contributeur;
 
-    public function __construct()
-    {
-        $this->contributeur = new ArrayCollection();
-    }
+    
 
     public function getId(): ?int
     {
@@ -105,5 +102,26 @@ class Oeuvre
         }
 
         return $this;
+    }
+
+    /**
+     * @var Collection<int, Edition>
+     */
+    #[ORM\OneToMany(targetEntity: Edition::class, mappedBy: 'oeuvre')]
+    private Collection $editions;
+
+    public function __construct()
+    {
+        $this->contributeur = new ArrayCollection();
+        $this->editions = new ArrayCollection();
+    }
+
+    
+    /**
+     * @return Collection<int, Edition>
+     */
+    public function getEditions(): Collection
+    {
+        return $this->editions;
     }
 }

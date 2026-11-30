@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon Espace Adhérent{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Bonjour, {{ adherent.prenom }} {{ adherent.nom }}</h1>
+    <div>
+        <span class="badge bg-info text-dark">Formule {{ adherent.formule.nom }} ({{ adherent.formule.maxEmpruntsSimultanes }} prêts max)</span>
+        <span class="badge {{ adherent.penalitesDues > 0 ? 'bg-danger' : 'bg-success' }}">
+            Pénalités dues : {{ adherent.penalitesDues }} MAD
+        </span>
+    </div>
+</div>
+
+<h3>Mes prêts en cours ({{ empruntsEnCours|length }})</h3>
+<table class="table table-bordered bg-white mb-4">
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Code-barres</th>
+            <th>Date d'emprunt</th>
+            <th>Retour prévu</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emp in empruntsEnCours %}
+            <tr>
+                <td>{{ emp.exemplaire.edition.oeuvre.titre }}</td>
+                <td>{{ emp.exemplaire.codeBarre }}</td>
+                <td>{{ emp.dateEmprunt|date('d/m/Y') }}</td>
+                <td>{{ emp.dateRetourPrevue|date('d/m/Y') }}</td>
+                <td>
+                    {% if not emp.prolonge %}
+                        <form method="post" action="{{ path('app_circulation_prolonger', {emprunt: emp.id}) }}">
+                            <button class="btn btn-sm btn-outline-primary">Prolonger</button>
+                        </form>
+                    {% else %}
+                        <span class="text-muted small">Déjà prolongé</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Aucun prêt en cours.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Mes réservations</h3>
+<table class="table table-bordered bg-white mb-4">
+    <thead>
+        <tr>
+            <th>Œuvre</th>
+            <th>Site de retrait</th>
+            <th>Date</th>
+            <th>Statut</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for res in reservations %}
+            <tr>
+                <td>{{ res.oeuvre.title }}</td>
+                <td>{{ res.siteRetrait.nom }}</td>
+                <td>{{ res.dateReservation|date('d/m/Y') }}</td>
+                <td><span class="badge bg-secondary">{{ res.statut }}</span></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted">Aucune réservation.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Historique des emprunts</h3>
+<table class="table table-sm table-striped bg-white">
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Emprunté le</th>
+            <th>Retourné le</th>
+            <th>Pénalité</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emp in historique %}
+            <tr>
+                <td>{{ emp.exemplaire.edition.oeuvre.title }}</td>
+                <td>{{ emp.dateEmprunt|date('d/m/Y') }}</td>
+                <td>{{ emp.dateRetourEffective|date('d/m/Y') }}</td>
+                <td>{{ emp.penaliteCalculee }} MAD</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted">Aucun historique.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
