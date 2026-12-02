@@ -57,6 +57,7 @@ class EmpruntController extends AbstractController
         return $this->redirectToRoute('app_exemplaire_index');
     }
 
+    # the admin or the librarian is the one who can report an incident
     #[Route('/incident/{exemplaire}', name: 'app_circulation_incident', methods: ['POST'])]
     #[IsGranted('ROLE_LIBRARIAN')]
     public function reportIncident(Exemplaire $exemplaire, Request $request, CirculationService $service): Response

@@ -16,6 +16,7 @@ class AdherentType extends AbstractType
     {
         $builder
             ->add('email')
+            # give each role a name 
             ->add('roles', ChoiceType::class, [
                 'choices' => [
                     'Adhérent' => 'ROLE_USER',

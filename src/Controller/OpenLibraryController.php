@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+# the admin and the librarian have this privilige
 #[IsGranted('ROLE_LIBRARIAN')]
 class OpenLibraryController extends AbstractController
 {

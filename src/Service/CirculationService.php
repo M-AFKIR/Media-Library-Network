@@ -30,6 +30,7 @@ class CirculationService
      */
     public function emprunter(Adherent $adherent, Exemplaire $exemplaire): Emprunt
     {
+        # find the if it possible to barrow the item
         if (in_array($exemplaire->getStatut(), ['PERDU', 'ABIME', 'EMPRUNTE', 'EN_TRANSFERT'], true)) {
             throw new \DomainException(sprintf(
                 "L'exemplaire %s n'est pas disponible (statut : %s).",
@@ -42,6 +43,7 @@ class CirculationService
         $reservationPrete = null;
 
         if ($exemplaire->getStatut() === 'RESERVE') {
+            # check if the work still exist
             $reservationPrete = $this->reservationRepository->findOneBy([
                 'oeuvre' => $oeuvre,
                 'adherent' => $adherent,
@@ -59,6 +61,7 @@ class CirculationService
             'dateRetourEffective' => null,
         ]);
 
+        # make sure the person didn't more than the maximum loans possible
         if ($empruntsEnCours >= $formule->getMaxEmpruntsSimultanes()) {
             throw new \DomainException(sprintf(
                 "Quota atteint : la formule %s autorise %d emprunts simultanés maximum.",
@@ -68,6 +71,7 @@ class CirculationService
         }
 
         $now = new \DateTimeImmutable();
+        # create the new loan
         $emprunt = (new Emprunt())
             ->setAdherent($adherent)
             ->setExemplaire($exemplaire)
@@ -76,8 +80,11 @@ class CirculationService
             ->setProlonge(false)
             ->setPenaliteCalculee('0.00');
 
+        # indecate that the copy is taking
         $exemplaire->setStatut('EMPRUNTE');
 
+
+        # change the statut of the work to taken
         if ($reservationPrete !== null) {
             $reservationPrete->setStatut('HONORE');
         }
@@ -101,6 +108,7 @@ class CirculationService
         $exemplaire = $emprunt->getExemplaire();
         $adherent = $emprunt->getAdherent();
 
+        # indecat where the copy is returned
         if ($siteRetour !== null) {
             $exemplaire->setSite($siteRetour);
         }
@@ -149,6 +157,7 @@ class CirculationService
                     ->setDateExpirationMiseDeCote($now->modify(sprintf('+%d days', self::DELAI_MISE_DE_COTE_JOURS)));
             }
         } else {
+            # if no one want the the copy make it avaible
             $exemplaire->setStatut('DISPONIBLE');
         }
 
@@ -166,25 +175,30 @@ class CirculationService
             throw new \DomainException("Impossible de prolonger un emprunt déjà retourné.");
         }
 
+        # is it the first time to extend the loan
         if ($emprunt->isProlonge()) {
             throw new \DomainException("Cet emprunt a déjà bénéficié d'une prolongation.");
         }
 
         $now = new \DateTimeImmutable();
+        # make sure the loan didn't pass its day of return
         if ($now > $emprunt->getDateRetourPrevue()) {
             throw new \DomainException("Impossible de prolonger un emprunt déjà en retard.");
         }
 
+        # count how many peaple waiting for the work
         $oeuvre = $emprunt->getExemplaire()->getEdition()->getOeuvre();
         $reservationsEnAttente = $this->reservationRepository->count([
             'oeuvre' => $oeuvre,
             'statut' => 'EN_ATTENTE',
         ]);
 
+        # if someone want it refuse the extend
         if ($reservationsEnAttente > 0) {
             throw new \DomainException("Prolongation refusée : un autre adhérent a réservé ce document.");
         }
 
+        # if no one want it give the extende time
         $dureeJours = $emprunt->getAdherent()->getFormule()->getDureeEmpruntJours();
         $nouvelleDate = $emprunt->getDateRetourPrevue()->modify(sprintf('+%d days', $dureeJours));
 
@@ -236,6 +250,7 @@ class CirculationService
 
     public function reserver(Adherent $adherent, \App\Entity\Oeuvre $oeuvre, Site $siteRetrait): Reservation
     {
+        # check if the member aleardy made a reservation
         $dejaReserve = $this->reservationRepository->findOneBy([
             'adherent' => $adherent,
             'oeuvre' => $oeuvre,
@@ -246,6 +261,8 @@ class CirculationService
             throw new \DomainException("Vous avez déjà une réservation active pour cette œuvre.");
         }
 
+
+        # creat the reservation
         $reservation = (new Reservation())
             ->setAdherent($adherent)
             ->setOeuvre($oeuvre)

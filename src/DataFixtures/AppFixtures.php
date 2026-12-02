@@ -295,6 +295,8 @@ class AppFixtures extends Fixture
         $exemplaires = [];
         $barcodeCounter = 1001;
 
+
+        # add each work to the database
         foreach ($catalogData as $item) {
             $oeuvre = (new Oeuvre())
                 ->setTitle($item['title'])
